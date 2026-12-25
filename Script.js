@@ -4,7 +4,7 @@ const SECRET_CODE = "SIEUAI2026";
 
 // 🔥 GROQ API KEY (MIỄN PHÍ, KHÔNG GIỚI HẠN, CỰC NHANH)
 // Đăng ký miễn phí tại: https://console.groq.com
-const GROQ_API_KEY = "gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"; // 🔴 Thay bằng key của bạn
+const GROQ_API_KEY = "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"; // 🔴 Thay bằng key của bạn
 
 // ============== DỮ LIỆU NGƯỜI DÙNG ==============
 let userData = JSON.parse(localStorage.getItem('superAI_v3')) || {
