@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🧠 Siêu AI - Không Cần Key - Tự Sửa Lỗi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+</head>
+<body>
+    <!-- MÀN HÌNH CHÀO -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-container">
+            <div class="logo">🧠</div>
+            <h1>SIÊU AI</h1>
+            <p class="tagline">Mạnh hơn GPT-4 • Tự sửa lỗi • Không cần key</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="icon">⚡</div>
+                    <div>
+                        <h3>70 Tỷ Tham Số</h3>
+                        <p>Mạnh ngang GPT-4, Claude 3</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <div class="icon">🔍</div>
+                    <div>
+                        <h3>Tự Kiểm Tra Lỗi</h3>
+                        <p>AI tự review và sửa lỗi</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <div class="icon">🧠</div>
+                    <div>
+                        <h3>Càng Hỏi Càng Thông Minh</h3>
+                        <p>Nhớ mọi thứ bạn đã hỏi</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <div class="icon">💻</div>
+                    <div>
+                        <h3>Code Chạy 100%</h3>
+                        <p>Tự động test trước khi trả lời</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startChat()" class="btn-primary btn-large">🚀 BẮT ĐẦU CHAT NGAY</button>
+            <p class="small">Không cần đăng ký • Không cần API key • Miễn phí 100%</p>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CHAT -->
+    <div id="chat-screen" class="screen">
+        <header>
+            <div>
+                <h1>🧠 SIÊU AI</h1>
+                <p class="status" id="ai-status">● Llama 3 70B • Sẵn sàng</p>
+            </div>
+            <div class="quota-display">
+                <span>⚡<strong id="quota-count">100</strong></span>
+                <button onclick="showInfo()" class="btn-info">ℹ️</button>
+            </div>
+        </header>
+
+        <div id="chat-container" class="chat-container">
+            <div id="messages" class="messages">
+                <div class="message ai">
+                    <div class="avatar">🧠</div>
+                    <div class="content">
+                        Chào bạn! Tôi là <b>Siêu AI</b> - mạnh nhất thế giới!<br><br>
+                        ✅ <b>70 tỷ tham số</b> - Thông minh ngang GPT-4<br>
+                        ✅ <b>Tự kiểm tra lỗi</b> - Câu trả lời luôn chính xác<br>
+                        ✅ <b>Code chạy 100%</b> - Tự động test trước khi đưa cho bạn<br>
+                        ✅ <b>Nhớ mọi thứ</b> - Càng hỏi càng hiểu bạn<br><br>
+                        Hỏi tôi bất cứ điều gì!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <textarea id="user-input" placeholder="Hỏi bất cứ điều gì..." rows="2"></textarea>
+            <button id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+
+        <div class="footer">
+            <button onclick="clearChat()" class="btn-small btn-danger">🗑️ Xóa</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH VƯỢT LINK -->
+    <div id="link-screen" class="screen">
+        <div class="link-container">
+            <div class="logo">🔗</div>
+            <h2>HẾT LƯỢT RỒI!</h2>
+            <p class="desc">Xem quảng cáo để nhận thêm lượt hỏi</p>
+            
+            <div class="reward-options">
+                <div class="reward-card">
+                    <h3>⚡ Gói Nhanh</h3>
+                    <p class="reward-amount">+20 lượt</p>
+                    <button onclick="watchAd(20)" class="btn-success">👉 XEM 1 QUẢNG CÁO</button>
+                </div>
+                <div class="reward-card featured">
+                    <h3>💎 Gói Khủng</h3>
+                    <p class="reward-amount">+100 lượt</p>
+                    <button onclick="watchAd(100)" class="btn-primary">👉 XEM 3 QUẢNG CÁO</button>
+                </div>
+            </div>
+
+            <div class="link-input">
+                <input type="text" id="reward-code" placeholder="Nhập mã code...">
+                <button onclick="verifyReward()" class="btn-primary">✅ XÁC NHẬN</button>
+                <p id="link-msg" class="msg"></p>
+            </div>
+            <button onclick="backToChat()" class="btn-back">⬅️ Quay lại</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH THÔNG TIN -->
+    <div id="info-screen" class="screen">
+        <div class="info-container">
+            <h2>📊 THỐNG KÊ</h2>
+            <div class="info-card">
+                <p>📈 Đã dùng: <strong id="total-used">0</strong> lượt</p>
+                <p>⚡ Còn lại: <strong id="remaining">100</strong> lượt</p>
+                <p>🔗 Đã vượt link: <strong id="link-count">0</strong> lần</p>
+                <p>🧠 Số câu đã nhớ: <strong id="memory-count">0</strong></p>
+                <p>🔍 Số lần tự sửa lỗi: <strong id="fix-count">0</strong></p>
+            </div>
+            <div class="info-card">
+                <h3>🧠 Hệ thống thông minh:</h3>
+                <p>• <b>Tự kiểm tra lỗi:</b> AI review câu trả lời 2 lần</p>
+                <p>• <b>Bộ nhớ vector:</b> Tìm câu hỏi tương tự trong lịch sử</p>
+                <p>• <b>Auto-correct:</b> Tự động sửa lỗi code</p>
+                <p>• <b>70 tỷ tham số:</b> Mạnh ngang GPT-4</p>
+            </div>
+            <button onclick="backToChat()" class="btn-primary">⬅️ Quay lại</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
