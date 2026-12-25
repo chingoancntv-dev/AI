@@ -4,11 +4,12 @@ body { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%
 .screen { display: none; width: 100%; max-width: 600px; height: 95vh; background: #ffffff; border-radius: 20px; box-shadow: 0 30px 100px rgba(0,0,0,0.6); overflow: hidden; flex-direction: column; }
 .screen.active { display: flex; }
 
-.welcome-container, .link-container, .info-container { padding: 30px 20px; overflow-y: auto; flex: 1; }
+.welcome-container, .key-container, .link-container, .info-container { padding: 30px 20px; overflow-y: auto; flex: 1; }
 .logo { font-size: 5em; text-align: center; margin-bottom: 15px; animation: float 3s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 h1 { font-size: 2.5em; text-align: center; color: #0f0c29; margin-bottom: 10px; font-weight: 900; }
-.tagline { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 1em; }
+h2 { font-size: 1.8em; text-align: center; color: #0f0c29; margin-bottom: 10px; font-weight: 900; }
+.tagline, .desc { text-align: center; color: #64748b; margin-bottom: 25px; font-size: 1em; line-height: 1.5; }
 
 .features { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
 .feature { display: flex; gap: 15px; align-items: center; background: #f8fafc; padding: 15px; border-radius: 15px; border: 2px solid #e2e8f0; }
@@ -16,14 +17,23 @@ h1 { font-size: 2.5em; text-align: center; color: #0f0c29; margin-bottom: 10px; 
 .feature h3 { color: #0f0c29; margin-bottom: 5px; font-size: 1.1em; }
 .feature p { color: #64748b; font-size: 0.9em; }
 
+/* Màn hình nhập key */
+.steps { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+.step { display: flex; gap: 15px; align-items: flex-start; background: #f8fafc; padding: 15px; border-radius: 12px; }
+.step-num { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+.step-content h4 { color: #0f0c29; margin-bottom: 5px; }
+.step-content p { color: #64748b; font-size: 0.9em; }
+.step-content code { background: #e2e8f0; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+
+.btn-link { display: block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 14px; border-radius: 10px; text-align: center; text-decoration: none; font-weight: bold; margin-bottom: 15px; }
+
 .btn-large { padding: 18px; font-size: 1.2em; }
 
-.setup-step, .info-card, .reward-card { background: #f8fafc; padding: 20px; border-radius: 15px; margin-bottom: 15px; border: 2px solid #e2e8f0; }
-.setup-step h3, .info-card h3, .reward-card h3 { color: #0f0c29; margin-bottom: 10px; font-size: 1.1em; }
-.small { color: #64748b; text-align: center; margin-top: 15px; font-size: 0.85em; }
+.info-card, .reward-card { background: #f8fafc; padding: 20px; border-radius: 15px; margin-bottom: 15px; border: 2px solid #e2e8f0; }
+.info-card h3, .reward-card h3 { color: #0f0c29; margin-bottom: 10px; font-size: 1.1em; }
 
 input { width: 100%; padding: 14px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1em; margin-bottom: 15px; background: #fff; }
-input:focus { outline: none; border-color: #3b82f6; }
+input:focus { outline: none; border-color: #667eea; }
 
 button { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 1.05em; font-weight: bold; cursor: pointer; transition: 0.2s; margin-bottom: 10px; }
 button:active { transform: scale(0.97); }
@@ -53,7 +63,7 @@ header h1 { font-size: 1.3em; margin: 0; color: white; text-align: left; }
 .content { background: white; padding: 14px 18px; border-radius: 18px; max-width: 85%; box-shadow: 0 2px 8px rgba(0,0,0,0.05); line-height: 1.6; font-size: 0.95em; color: #1e293b; word-wrap: break-word; }
 .message.user .content { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
 
-.content pre { background: #1e293b; color: #e2e8f0; padding: 15px; border-radius: 10px; overflow-x: auto; margin: 10px 0; font-family: 'Courier New', monospace; font-size: 0.85em; position: relative; }
+.content pre { background: #1e293b; color: #e2e8f0; padding: 15px; border-radius: 10px; overflow-x: auto; margin: 10px 0; font-family: 'Courier New', monospace; font-size: 0.85em; }
 .content code { background: #e2e8f0; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.9em; }
 .content pre code { background: transparent; color: inherit; padding: 0; }
 .content p { margin-bottom: 10px; }
