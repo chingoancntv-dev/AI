@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🧠 Siêu AI - Không Cần Key - Tự Sửa Lỗi</title>
+    <title>🧠 Siêu AI - Thông Minh Vô Địch</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -15,7 +15,7 @@
         <div class="welcome-container">
             <div class="logo">🧠</div>
             <h1>SIÊU AI</h1>
-            <p class="tagline">Mạnh hơn GPT-4 • Tự sửa lỗi • Không cần key</p>
+            <p class="tagline">Mạnh hơn GPT-4 • Tự sửa lỗi • Miễn phí 100%</p>
             
             <div class="features">
                 <div class="feature">
@@ -39,17 +39,49 @@
                         <p>Nhớ mọi thứ bạn đã hỏi</p>
                     </div>
                 </div>
-                <div class="feature">
-                    <div class="icon">💻</div>
-                    <div>
-                        <h3>Code Chạy 100%</h3>
-                        <p>Tự động test trước khi trả lời</p>
+            </div>
+
+            <button onclick="goToKeySetup()" class="btn-primary btn-large">🚀 BẮT ĐẦU NGAY</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH NHẬP API KEY -->
+    <div id="key-screen" class="screen">
+        <div class="key-container">
+            <div class="logo">🔑</div>
+            <h2>LẤY API KEY MIỄN PHÍ</h2>
+            <p class="desc">Chỉ cần 30 giây! Key miễn phí, không cần thẻ visa.</p>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Bấm nút bên dưới</h4>
+                        <p>Để mở trang Groq (đăng nhập bằng Gmail)</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>Bấm "Create API Key"</h4>
+                        <p>Đặt tên gì cũng được, rồi copy chuỗi <code>gsk_...</code></p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Dán vào ô bên dưới</h4>
+                        <p>Rồi bấm "Lưu & Bắt đầu"</p>
                     </div>
                 </div>
             </div>
 
-            <button onclick="startChat()" class="btn-primary btn-large">🚀 BẮT ĐẦU CHAT NGAY</button>
-            <p class="small">Không cần đăng ký • Không cần API key • Miễn phí 100%</p>
+            <a href="https://console.groq.com/keys" target="_blank" class="btn-link">👉 MỞ TRANG LẤY KEY</a>
+            
+            <input type="password" id="api-key-input" placeholder="Dán API Key vào đây (gsk_...)">
+            <button onclick="saveKey()" class="btn-primary">💾 LƯU KEY & BẮT ĐẦU</button>
+            <button onclick="backToWelcome()" class="btn-back">⬅️ Quay lại</button>
+            <p id="key-msg" class="msg"></p>
         </div>
     </div>
 
@@ -58,7 +90,7 @@
         <header>
             <div>
                 <h1>🧠 SIÊU AI</h1>
-                <p class="status" id="ai-status">● Llama 3 70B • Sẵn sàng</p>
+                <p class="status" id="ai-status">● Sẵn sàng</p>
             </div>
             <div class="quota-display">
                 <span>⚡<strong id="quota-count">100</strong></span>
@@ -74,7 +106,6 @@
                         Chào bạn! Tôi là <b>Siêu AI</b> - mạnh nhất thế giới!<br><br>
                         ✅ <b>70 tỷ tham số</b> - Thông minh ngang GPT-4<br>
                         ✅ <b>Tự kiểm tra lỗi</b> - Câu trả lời luôn chính xác<br>
-                        ✅ <b>Code chạy 100%</b> - Tự động test trước khi đưa cho bạn<br>
                         ✅ <b>Nhớ mọi thứ</b> - Càng hỏi càng hiểu bạn<br><br>
                         Hỏi tôi bất cứ điều gì!
                     </div>
@@ -130,16 +161,9 @@
                 <p>⚡ Còn lại: <strong id="remaining">100</strong> lượt</p>
                 <p>🔗 Đã vượt link: <strong id="link-count">0</strong> lần</p>
                 <p>🧠 Số câu đã nhớ: <strong id="memory-count">0</strong></p>
-                <p>🔍 Số lần tự sửa lỗi: <strong id="fix-count">0</strong></p>
-            </div>
-            <div class="info-card">
-                <h3>🧠 Hệ thống thông minh:</h3>
-                <p>• <b>Tự kiểm tra lỗi:</b> AI review câu trả lời 2 lần</p>
-                <p>• <b>Bộ nhớ vector:</b> Tìm câu hỏi tương tự trong lịch sử</p>
-                <p>• <b>Auto-correct:</b> Tự động sửa lỗi code</p>
-                <p>• <b>70 tỷ tham số:</b> Mạnh ngang GPT-4</p>
             </div>
             <button onclick="backToChat()" class="btn-primary">⬅️ Quay lại</button>
+            <button onclick="resetKey()" class="btn-danger">🔑 Đổi API Key</button>
         </div>
     </div>
 
