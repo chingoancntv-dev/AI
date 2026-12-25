@@ -11,7 +11,6 @@
 </head>
 <body>
     <div class="app">
-        <!-- HEADER -->
         <header class="header">
             <div class="header-left">
                 <div class="logo">🧠</div>
@@ -29,31 +28,22 @@
             </div>
         </header>
 
-        <!-- CHAT AREA -->
         <div class="chat-area" id="chat-area">
             <div class="messages" id="messages">
                 <div class="message ai">
                     <div class="avatar">🧠</div>
                     <div class="content">
-                        <p>Chào bạn! Tôi là <strong>Siêu AI</strong> - trợ lý thông minh với 70 tỷ tham số.</p>
-                        <p>Tôi có thể giúp bạn:</p>
-                        <ul>
-                            <li>💻 Viết code hoàn chỉnh, chạy được 100%</li>
-                            <li>📚 Giải đáp mọi câu hỏi, từ đơn giản đến phức tạp</li>
-                            <li>🧮 Phân tích, tư duy logic, giải toán</li>
-                            <li>🎨 Sáng tạo nội dung, ý tưởng</li>
-                            <li>🔍 Tìm kiếm thông tin, nghiên cứu</li>
-                        </ul>
-                        <p>Hãy hỏi tôi bất cứ điều gì!</p>
+                        <p>Chào bạn! Tôi là <strong>Siêu AI</strong>. Hỏi tôi bất cứ điều gì!</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- INPUT AREA -->
+        <!-- Ô NHẬP ĐƯỢC ÉP CỐ ĐỊNH Ở ĐÂY -->
         <div class="input-area">
             <div class="input-wrapper">
                 <textarea id="user-input" placeholder="Nhập câu hỏi của bạn..." rows="1"></textarea>
+                <!-- Nút gửi dùng onclick trực tiếp để tránh lỗi JS -->
                 <button id="send-btn" onclick="sendMessage()" class="send-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
@@ -63,57 +53,23 @@
         </div>
     </div>
 
-    <!-- MODAL: THÔNG TIN -->
+    <!-- MODAL THÔNG TIN -->
     <div id="info-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>📊 Thông tin sử dụng</h2>
+                <h2>📊 Thông tin</h2>
                 <button onclick="closeModal('info-modal')" class="close-btn">×</button>
             </div>
             <div class="modal-body">
-                <div class="stat-card">
-                    <div class="stat-icon">📈</div>
-                    <div class="stat-info">
-                        <p class="stat-label">Đã dùng</p>
-                        <p class="stat-value"><span id="total-used">0</span> lượt</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">⚡</div>
-                    <div class="stat-info">
-                        <p class="stat-label">Còn lại</p>
-                        <p class="stat-value"><span id="remaining">100</span> lượt</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">🔗</div>
-                    <div class="stat-info">
-                        <p class="stat-label">Đã vượt link</p>
-                        <p class="stat-value"><span id="link-count">0</span> lần</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">🧠</div>
-                    <div class="stat-info">
-                        <p class="stat-label">Bộ nhớ</p>
-                        <p class="stat-value"><span id="memory-count">0</span> câu</p>
-                    </div>
-                </div>
-                <div class="info-section">
-                    <h3>💡 Cách tính lượt:</h3>
-                    <ul>
-                        <li>Câu ngắn (< 50 ký tự): <strong>-1 lượt</strong></li>
-                        <li>Câu trung bình: <strong>-2 lượt</strong></li>
-                        <li>Câu dài / yêu cầu code: <strong>-3 lượt</strong></li>
-                        <li>Trả lời cực dài: <strong>-1 lượt bonus</strong></li>
-                    </ul>
-                </div>
-                <button onclick="clearChat()" class="btn-danger">🗑️ Xóa toàn bộ lịch sử</button>
+                <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-info"><p class="stat-label">Đã dùng</p><p class="stat-value"><span id="total-used">0</span> lượt</p></div></div>
+                <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-info"><p class="stat-label">Còn lại</p><p class="stat-value"><span id="remaining">100</span> lượt</p></div></div>
+                <div class="stat-card"><div class="stat-icon">🔗</div><div class="stat-info"><p class="stat-label">Đã vượt link</p><p class="stat-value"><span id="link-count">0</span> lần</p></div></div>
+                <button onclick="clearChat()" class="btn-danger">🗑️ Xóa lịch sử chat</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: VƯỢT LINK -->
+    <!-- MODAL VƯỢT LINK -->
     <div id="link-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -121,27 +77,14 @@
                 <button onclick="closeModal('link-modal')" class="close-btn">×</button>
             </div>
             <div class="modal-body">
-                <p class="modal-desc">Bạn đã sử dụng hết lượt hỏi miễn phí. Hãy xem quảng cáo để nhận thêm lượt!</p>
-                
+                <p class="modal-desc">Bạn đã dùng hết 100 lượt miễn phí. Hãy xem quảng cáo để được TỰ ĐỘNG cộng thêm 100 lượt!</p>
                 <div class="reward-options">
-                    <div class="reward-card">
-                        <div class="reward-icon">⚡</div>
-                        <h3>Gói Nhanh</h3>
-                        <p class="reward-amount">+20 lượt</p>
-                        <button onclick="watchAd(20)" class="btn-success">Xem 1 quảng cáo</button>
-                    </div>
                     <div class="reward-card featured">
                         <div class="reward-icon">💎</div>
                         <h3>Gói Khủng</h3>
                         <p class="reward-amount">+100 lượt</p>
-                        <button onclick="watchAd(100)" class="btn-primary">Xem 3 quảng cáo</button>
+                        <button onclick="watchAd(100)" class="btn-primary">👉 XEM QUẢNG CÁO</button>
                     </div>
-                </div>
-
-                <div class="code-input">
-                    <input type="text" id="reward-code" placeholder="Nhập mã code sau khi vượt link...">
-                    <button onclick="verifyReward()" class="btn-primary">✅ Xác nhận</button>
-                    <p id="link-msg" class="msg"></p>
                 </div>
             </div>
         </div>
