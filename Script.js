@@ -1,5 +1,5 @@
 // ============== CẤU HÌNH ==============
-const LINK4M_URL = "https://link4m.net/your-link-here"; // 🔴 Thay link của bạn
+const LINK4M_URL = "https://link4m.co/st?api=6aa799491ced340acd2ee9cc&url=yourdestinationlink.com"; // 🔴 Thay link của bạn
 const SECRET_CODE = "SIEUAI2026";
 
 // 🔥 GROQ API KEY (MIỄN PHÍ, KHÔNG GIỚI HẠN, CỰC NHANH)
