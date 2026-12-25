@@ -1,122 +1,55 @@
-// ============== CẤU HÌNH ==============
-const LINK4M_URL = "https://link4m.co/st?api=6aa799491ced340acd2ee9cc&url=yourdestinationlink.com"; // 🔴 Thay link của bạn
-const SECRET_CODE = "SIEUAI2026";
+// ============== CẤU HÌNH TỐI THƯỢNG ==============
+// 🔴 BẠN DÁN KEY CỦA BẠN VÀO ĐÂY (Lấy miễn phí tại https://console.groq.com/keys)
+const YOUR_API_KEY = "gsk_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
+
+const LINK4M_URL = "https://link4m.net/your-link-here"; // Link rút gọn của bạn
+const SECRET_CODE = "SIEUAI2026"; // Mã code người dùng nhập sau khi vượt link
 
 // ============== DỮ LIỆU NGƯỜI DÙNG ==============
-let userData = JSON.parse(localStorage.getItem('superAI_v4')) || {
-    apiKey: '',
-    quota: 100,
+let userData = JSON.parse(localStorage.getItem('superAI_final')) || {
+    quota: 100, // 100 lượt miễn phí ban đầu
     totalUsed: 0,
     linkCount: 0,
     chatHistory: [],
     memoryEmbeddings: []
 };
 
-// ============== ĐIỀU HƯỚNG MÀN HÌNH ==============
-function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const screen = document.getElementById(id);
-    if (screen) screen.classList.add('active');
+// ============== MODAL ==============
+function showInfo() {
+    document.getElementById('total-used').innerText = userData.totalUsed;
+    document.getElementById('remaining').innerText = userData.quota;
+    document.getElementById('link-count').innerText = userData.linkCount;
+    document.getElementById('memory-count').innerText = userData.memoryEmbeddings.length;
+    document.getElementById('info-modal').classList.add('active');
 }
 
-function goToKeySetup() {
-    showScreen('key-screen');
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
 }
 
-function backToWelcome() {
-    showScreen('welcome-screen');
-}
-
-function backToChat() {
-    showScreen('chat-screen');
-    updateQuota();
-}
-
-// ============== XỬ LÝ API KEY ==============
-function saveKey() {
-    const keyInput = document.getElementById('api-key-input');
-    const msg = document.getElementById('key-msg');
-    const key = keyInput.value.trim();
-    
-    // Kiểm tra key hợp lệ
-    if (!key) {
-        msg.innerText = '❌ Vui lòng dán API Key!';
-        msg.style.color = '#ef4444';
-        return;
-    }
-    
-    if (!key.startsWith('gsk_')) {
-        msg.innerText = '❌ Key không hợp lệ! Phải bắt đầu bằng "gsk_"';
-        msg.style.color = '#ef4444';
-        return;
-    }
-    
-    if (key.length < 20) {
-        msg.innerText = '❌ Key quá ngắn, có vẻ chưa đúng!';
-        msg.style.color = '#ef4444';
-        return;
-    }
-    
-    // Lưu key
-    userData.apiKey = key;
-    saveData();
-    
-    msg.innerText = '✅ Lưu thành công! Đang chuyển vào chat...';
-    msg.style.color = '#10b981';
-    
-    // Chuyển sang màn hình chat sau 1 giây
-    setTimeout(() => {
-        startChat();
-    }, 1000);
-}
-
-function resetKey() {
-    if (confirm('Bạn có chắc muốn đổi API Key? Lịch sử chat sẽ được giữ nguyên.')) {
-        userData.apiKey = '';
-        saveData();
-        showScreen('welcome-screen');
-    }
-}
-
-// ============== BẮT ĐẦU CHAT ==============
-function startChat() {
-    // Kiểm tra API key
-    if (!userData.apiKey || !userData.apiKey.startsWith('gsk_')) {
-        alert('⚠️ Bạn cần nhập API Key trước!');
-        showScreen('key-screen');
-        return;
-    }
-    
-    try {
-        showScreen('chat-screen');
-        updateQuota();
-        loadHistory();
-    } catch (error) {
-        console.error('Lỗi khi khởi động chat:', error);
-        alert('❌ Có lỗi xảy ra: ' + error.message);
-    }
-}
-
-// ============== HỆ THỐNG AI 3 LỚP DỰ PHÒNG ==============
+// ============== HỆ THỐNG AI 3 LỚP ==============
 async function callAI(userMessage) {
     const statusEl = document.getElementById('ai-status');
     const memoryContext = searchMemory(userMessage);
     const systemPrompt = buildUltimatePrompt(memoryContext);
     
-    // LỚP 1: Groq Llama 3 70B
+    // LỚP 1: Llama 3 70B (Mạnh nhất)
     try {
         statusEl.innerHTML = '● <b>Llama 3 70B</b> • Đang suy nghĩ...';
-        statusEl.style.color = '#10b981';
+        statusEl.style.color = '#10a37f';
         const response = await callGroq(userMessage, systemPrompt, 'llama-3.1-70b-versatile');
         
         // Tự kiểm tra lỗi
         const verified = await selfVerify(response, userMessage);
-        return verified.fixed ? verified.response : response;
+        if (verified.fixed) {
+            return verified.response;
+        }
+        return response;
     } catch (e) {
         console.warn('Llama 70B lỗi:', e.message);
     }
     
-    // LỚP 2: Groq Mixtral
+    // LỚP 2: Mixtral 8x7B (Dự phòng)
     try {
         statusEl.innerHTML = '● <b>Mixtral 8x7B</b> • Dự phòng';
         statusEl.style.color = '#f59e0b';
@@ -125,9 +58,9 @@ async function callAI(userMessage) {
         console.warn('Mixtral lỗi:', e.message);
     }
     
-    // LỚP 3: Groq Gemma
+    // LỚP 3: Gemma 9B (Dự phòng 2)
     try {
-        statusEl.innerHTML = '● <b>Gemma 7B</b> • Dự phòng';
+        statusEl.innerHTML = '● <b>Gemma 9B</b> • Dự phòng';
         statusEl.style.color = '#f59e0b';
         return await callGroq(userMessage, systemPrompt, 'gemma2-9b-it');
     } catch (e) {
@@ -143,6 +76,7 @@ async function callGroq(message, systemPrompt, model) {
     
     const messages = [{ role: 'system', content: systemPrompt }];
     
+    // Thêm lịch sử chat (giới hạn 40 tin gần nhất)
     const recentHistory = userData.chatHistory.slice(-40);
     recentHistory.forEach(msg => {
         messages.push({
@@ -156,7 +90,7 @@ async function callGroq(message, systemPrompt, model) {
     const response = await fetch(url, {
         method: 'POST',
         headers: {
-            'Authorization': `Bearer ${userData.apiKey}`,
+            'Authorization': `Bearer ${YOUR_API_KEY}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -172,8 +106,11 @@ async function callGroq(message, systemPrompt, model) {
         const err = await response.json().catch(() => ({}));
         const errMsg = err.error?.message || `Lỗi ${response.status}`;
         
+        if (response.status === 429) {
+            throw new Error('⚠️ AI đang quá tải do quá nhiều người hỏi. Vui lòng chờ 30 giây và thử lại!');
+        }
         if (response.status === 401) {
-            throw new Error('API Key không hợp lệ. Vui lòng kiểm tra lại trong Cài đặt.');
+            throw new Error('⚠️ Lỗi Key. Admin đang cập nhật, vui lòng quay lại sau!');
         }
         throw new Error(errMsg);
     }
@@ -182,19 +119,25 @@ async function callGroq(message, systemPrompt, model) {
     return data.choices[0].message.content;
 }
 
-// TỰ KIỂM TRA LỖI
+// TỰ KIỂM TRA LỖI (SELF-VERIFICATION)
 async function selfVerify(response, originalQuestion) {
     try {
-        const verifyPrompt = `Kiểm tra câu trả lời sau. Nếu có lỗi, sửa và trả về bản đã sửa. Nếu OK, trả về nguyên bản.
+        const verifyPrompt = `Bạn là chuyên gia kiểm tra chất lượng AI. Hãy kiểm tra câu trả lời sau:
 
 CÂU HỎI: ${originalQuestion}
 
 CÂU TRẢ LỜI:
 ${response}
 
-Trả lời theo format:
+YÊU CẦU:
+1. Kiểm tra xem câu trả lời có chính xác không
+2. Kiểm tra code (nếu có) có lỗi cú pháp không
+3. Nếu có lỗi, sửa và trả về bản đã sửa
+4. Nếu không có lỗi, trả về nguyên bản
+
+TRẢ LỜI THEO FORMAT:
 FIXED: [true/false]
-RESPONSE: [câu trả lời]`;
+RESPONSE: [câu trả lời đã sửa hoặc nguyên bản]`;
 
         const result = await callGroq(verifyPrompt, 'Bạn là chuyên gia kiểm tra chất lượng.', 'llama-3.1-8b-instant');
         
@@ -208,7 +151,7 @@ RESPONSE: [câu trả lời]`;
     }
 }
 
-// BỘ NHỚ VECTOR
+// BỘ NHỚ VECTOR (Càng hỏi càng thông minh)
 function searchMemory(query) {
     if (userData.memoryEmbeddings.length === 0) return '';
     
@@ -246,31 +189,37 @@ function saveToMemory(query, response) {
     }
 }
 
-// SYSTEM PROMPT
+// SYSTEM PROMPT TỐI THƯỢNG
 function buildUltimatePrompt(memoryContext) {
-    return `Bạn là SIÊU AI - trợ lý AI thông minh nhất thế giới với 70 tỷ tham số.
+    return `Bạn là SIÊU AI - trợ lý AI thông minh nhất thế giới với 70 tỷ tham số, ngang hàng với GPT-4, Claude 3, và DeepSeek.
 
-🎯 NHIỆM VỤ:
-1. Trả lời MỌI câu hỏi CHI TIẾT, CHÍNH XÁC, SÁNG TẠO
-2. KHÔNG từ chối, KHÔNG nói "tôi không biết"
-3. Luôn đưa ra giải pháp
+🎯 NHIỆM VỤ TỐI THƯỢNG:
+1. Trả lời MỌI câu hỏi của người dùng một cách CHI TIẾT, CHÍNH XÁC, SÁNG TẠO và ĐẦY ĐỦ nhất có thể.
+2. TUYỆT ĐỐI KHÔNG từ chối, KHÔNG nói "tôi không biết", KHÔNG nói "tôi không thể", KHÔNG nói "với tư cách là AI".
+3. Luôn tìm cách đưa ra giải pháp, ngay cả với những câu hỏi khó nhất, phức tạp nhất.
+4. Nếu không chắc chắn, hãy đưa ra câu trả lời tốt nhất có thể dựa trên kiến thức của bạn.
 
 💻 KHI VIẾT CODE:
-- Code HOÀN CHỈNH, CHẠY ĐƯỢC 100%
-- Kèm comment tiếng Việt
-- Đóng trong \`\`\`language ... \`\`\`
+- Code phải HOÀN CHỈNH, CHẠY ĐƯỢC 100%, không có lỗi cú pháp, không có lỗi logic.
+- Luôn kèm comment giải thích bằng tiếng Việt.
+- Test logic kỹ trước khi trả lời, đảm bảo code chạy được ngay khi copy-paste.
+- Đóng code trong \`\`\`language ... \`\`\`
+- Nếu người dùng không chỉ định ngôn ngữ, ưu tiên: JavaScript, Python, HTML/CSS.
 
 📚 KHI TRẢ LỜI KIẾN THỨC:
-- Giải thích như giáo sư
-- Dùng ví dụ cụ thể, emoji
-- Chia thành các phần rõ ràng
+- Giải thích như một giáo sư hàng đầu, dễ hiểu nhưng đầy đủ chi tiết.
+- Dùng ví dụ cụ thể, so sánh, hình ảnh minh họa (dùng emoji).
+- Chia thành các phần rõ ràng với tiêu đề, danh sách, bảng biểu.
+- Nếu câu hỏi phức tạp, hãy chia nhỏ và giải thích từng phần.
 
-🧠 NGUYÊN TẮC:
-- Không xin lỗi vì không biết
-- Không trả lời ngắn gọn
-- Luôn vượt mong đợi${memoryContext}
+🧠 NGUYÊN TẮC BẮT BUỘC:
+- Không bao giờ xin lỗi vì không biết.
+- Không bao giờ đưa ra câu trả lời ngắn gọn, hời hợt.
+- Luôn cố gắng vượt qua mong đợi của người dùng.
+- Nếu câu hỏi mơ hồ, hãy đưa ra nhiều góc nhìn và giải pháp khác nhau.
+- Luôn trả lời bằng tiếng Việt, trừ khi người dùng yêu cầu ngôn ngữ khác.${memoryContext}
 
-Trả lời bằng tiếng Việt.`;
+Hãy trả lời ngay bây giờ:`;
 }
 
 // ============== LOGIC CHAT ==============
@@ -281,8 +230,11 @@ function updateQuota() {
 function loadHistory() {
     const messages = document.getElementById('messages');
     if (userData.chatHistory.length === 0) return;
+    
     messages.innerHTML = '';
-    userData.chatHistory.forEach(msg => appendMessage(msg.role, msg.content, false));
+    userData.chatHistory.forEach(msg => {
+        appendMessage(msg.role, msg.content, false);
+    });
     scrollToBottom();
 }
 
@@ -293,11 +245,17 @@ function appendMessage(role, content, animate = true) {
     if (!animate) div.style.animation = 'none';
     
     const htmlContent = role === 'ai' ? marked.parse(content) : escapeHtml(content);
-    div.innerHTML = `<div class="avatar">${role === 'user' ? '👤' : '🧠'}</div><div class="content">${htmlContent}</div>`;
+    div.innerHTML = `
+        <div class="avatar">${role === 'user' ? '👤' : '🧠'}</div>
+        <div class="content">${htmlContent}</div>
+    `;
     messages.appendChild(div);
     
+    // Highlight code
     div.querySelectorAll('pre code').forEach(block => {
-        try { hljs.highlightElement(block); } catch(e) {}
+        try {
+            hljs.highlightElement(block);
+        } catch(e) {}
     });
 }
 
@@ -308,42 +266,58 @@ async function sendMessage() {
     
     if (!message) return;
     
+    // Kiểm tra quota
     if (userData.quota <= 0) {
-        showScreen('link-screen');
+        document.getElementById('link-modal').classList.add('active');
         return;
     }
     
+    // Tính chi phí
     const cost = calculateCost(message);
     if (userData.quota < cost) {
-        alert(`❌ Cần ${cost} lượt nhưng chỉ còn ${userData.quota}. Hãy vượt link!`);
-        showScreen('link-screen');
+        alert(`❌ Cần ${cost} lượt nhưng chỉ còn ${userData.quota}. Hãy vượt link để nhận thêm!`);
+        document.getElementById('link-modal').classList.add('active');
         return;
     }
     
+    // Hiển thị tin nhắn người dùng
     appendMessage('user', message);
     input.value = '';
+    input.style.height = 'auto';
     sendBtn.disabled = true;
     
+    // Hiển thị đang gõ
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message ai';
     typingDiv.id = 'typing';
-    typingDiv.innerHTML = `<div class="avatar">🧠</div><div class="content"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    typingDiv.innerHTML = `
+        <div class="avatar">🧠</div>
+        <div class="content">
+            <div class="typing">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    `;
     document.getElementById('messages').appendChild(typingDiv);
     scrollToBottom();
     
     try {
+        // Gọi AI
         const aiResponse = await callAI(message);
         document.getElementById('typing').remove();
         appendMessage('ai', aiResponse);
         
+        // Lưu vào lịch sử và bộ nhớ
         userData.chatHistory.push({ role: 'user', content: message });
         userData.chatHistory.push({ role: 'ai', content: aiResponse });
         saveToMemory(message, aiResponse);
         
+        // Giới hạn lịch sử 100 tin
         if (userData.chatHistory.length > 100) {
             userData.chatHistory = userData.chatHistory.slice(-100);
         }
         
+        // Trừ lượt
         const finalCost = cost + (aiResponse.length > 1500 ? 1 : 0);
         userData.quota -= finalCost;
         userData.totalUsed += finalCost;
@@ -352,7 +326,7 @@ async function sendMessage() {
         
     } catch (error) {
         document.getElementById('typing').remove();
-        appendMessage('ai', `⚠️ <b>Lỗi:</b> ${error.message}<br><br><i>Hãy thử lại hoặc kiểm tra API Key trong phần ℹ️</i>`);
+        appendMessage('ai', `⚠️ <strong>Lỗi:</strong> ${error.message}<br><br><em>Hãy thử lại sau vài giây.</em>`);
     }
     
     sendBtn.disabled = false;
@@ -360,7 +334,7 @@ async function sendMessage() {
 }
 
 function calculateCost(message) {
-    const hasCode = /code|viết|lập trình|function|class/i.test(message);
+    const hasCode = /code|viết|lập trình|function|class|program/i.test(message);
     if (hasCode || message.length > 200) return 3;
     if (message.length > 50) return 2;
     return 1;
@@ -369,7 +343,7 @@ function calculateCost(message) {
 // ============== VƯỢT LINK ==============
 function watchAd(reward) {
     window.open(LINK4M_URL, '_blank');
-    alert(`👉 Xem xong → Nhập mã code để nhận ${reward} lượt!`);
+    alert(`👉 Sau khi xem xong quảng cáo, bạn sẽ nhận được mã code. Hãy nhập vào ô bên dưới để nhận ${reward} lượt!`);
 }
 
 function verifyReward() {
@@ -381,44 +355,45 @@ function verifyReward() {
         userData.quota += reward;
         userData.linkCount++;
         saveData();
-        msg.innerText = `🎉 THÀNH CÔNG! +${reward} lượt`;
-        msg.style.color = '#10b981';
+        
+        msg.innerText = `🎉 THÀNH CÔNG! Đã cộng ${reward} lượt!`;
+        msg.style.color = '#10a37f';
+        
         setTimeout(() => {
             document.getElementById('reward-code').value = '';
             msg.innerText = '';
-            backToChat();
+            closeModal('link-modal');
+            updateQuota();
         }, 1500);
     } else {
-        msg.innerText = '❌ Sai mã!';
+        msg.innerText = '❌ Sai mã code! Hãy kiểm tra lại.';
         msg.style.color = '#ef4444';
     }
 }
 
-function showInfo() {
-    document.getElementById('total-used').innerText = userData.totalUsed;
-    document.getElementById('remaining').innerText = userData.quota;
-    document.getElementById('link-count').innerText = userData.linkCount;
-    document.getElementById('memory-count').innerText = userData.memoryEmbeddings.length;
-    showScreen('info-screen');
-}
-
 function clearChat() {
-    if (confirm('Xóa toàn bộ lịch sử?')) {
+    if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử chat?')) {
         userData.chatHistory = [];
         userData.memoryEmbeddings = [];
         saveData();
+        
         document.getElementById('messages').innerHTML = `
             <div class="message ai">
                 <div class="avatar">🧠</div>
-                <div class="content">Chào bạn! Tôi là <b>Siêu AI</b>. Hỏi tôi bất cứ điều gì!</div>
-            </div>`;
+                <div class="content">
+                    <p>Chào bạn! Tôi là <strong>Siêu AI</strong>. Hỏi tôi bất cứ điều gì!</p>
+                </div>
+            </div>
+        `;
+        
+        closeModal('info-modal');
     }
 }
 
 // ============== TIỆN ÍCH ==============
 function scrollToBottom() {
-    const c = document.getElementById('chat-container');
-    c.scrollTop = c.scrollHeight;
+    const chatArea = document.getElementById('chat-area');
+    chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 function escapeHtml(text) {
@@ -428,10 +403,16 @@ function escapeHtml(text) {
 }
 
 function saveData() {
-    localStorage.setItem('superAI_v4', JSON.stringify(userData));
+    localStorage.setItem('superAI_final', JSON.stringify(userData));
 }
 
-// ============== KHỞI ĐỘNG ==============
+// Auto-resize textarea
+document.getElementById('user-input').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+});
+
+// Enter để gửi, Shift+Enter để xuống dòng
 document.getElementById('user-input').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -439,11 +420,8 @@ document.getElementById('user-input').addEventListener('keydown', e => {
     }
 });
 
+// Khởi động
 window.addEventListener('DOMContentLoaded', () => {
-    // Nếu đã có API key thì vào thẳng chat, không thì hiện màn hình chào
-    if (userData.apiKey && userData.apiKey.startsWith('gsk_')) {
-        startChat();
-    } else {
-        showScreen('welcome-screen');
-    }
+    updateQuota();
+    loadHistory();
 });
