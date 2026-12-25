@@ -1,95 +1,311 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Siêu AI - Trợ lý thông minh</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Siêu AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#f7f7f8}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1200px;margin:0 auto;background:#fff}
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid #e5e5e5;flex-shrink:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:10px}
+.logo{font-size:1.8em}
+.header-info h1{font-size:1.1em;font-weight:600;color:#202123}
+.status{font-size:.7em;color:#10a37f;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:8px}
+.quota-badge{display:flex;align-items:center;gap:5px;background:#f0f0f0;padding:6px 12px;border-radius:20px;font-size:.9em;font-weight:600}
+.icon-btn{background:none;border:none;font-size:1.2em;cursor:pointer;width:auto}
+.chat-area{flex:1;overflow-y:auto;padding:16px;padding-bottom:90px;background:#fff;-webkit-overflow-scrolling:touch}
+.messages{display:flex;flex-direction:column;gap:18px;max-width:800px;margin:0 auto}
+.message{display:flex;gap:12px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.message.user{flex-direction:row-reverse}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2em;flex-shrink:0}
+.message.ai .avatar{background:linear-gradient(135deg,#10a37f,#0d8c6f)}
+.message.user .avatar{background:linear-gradient(135deg,#5436da,#4a2fc0)}
+.content{flex:1;max-width:85%;line-height:1.6;color:#374151;font-size:.95em;word-wrap:break-word;overflow-wrap:break-word}
+.content p{margin-bottom:10px}
+.content ul,.content ol{margin-left:20px;margin-bottom:10px}
+.content strong{color:#111827;font-weight:600}
+.content pre{background:#1e293b;color:#e2e8f0;padding:14px;border-radius:10px;overflow-x:auto;margin:10px 0;font-family:'Courier New',monospace;font-size:.85em}
+.content code{background:#f3f4f6;color:#dc2626;padding:2px 6px;border-radius:4px;font-family:'Courier New',monospace}
+.content pre code{background:transparent;color:inherit;padding:0}
+.input-area{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5e5;box-shadow:0 -4px 15px rgba(0,0,0,.05);z-index:9999;max-width:1200px;margin:0 auto}
+.input-wrapper{display:flex;gap:10px;align-items:flex-end;background:#f9f9f9;border:1.5px solid #e5e5e5;border-radius:24px;padding:8px 8px 8px 16px;max-width:800px;margin:0 auto}
+.input-wrapper:focus-within{border-color:#10a37f;background:#fff}
+textarea{flex:1;border:none;background:transparent;font-size:1em;resize:none;font-family:inherit;line-height:1.5;max-height:120px;min-height:24px;padding:6px 0;color:#111827}
+textarea:focus{outline:none}
+.send-btn{background:#10a37f;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.send-btn:disabled{background:#d1d5db;cursor:not-allowed}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:10000;align-items:center;justify-content:center;padding:20px}
+.modal.active{display:flex}
+.modal-content{background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #e5e5e5}
+.modal-header h2{font-size:1.2em;color:#111827}
+.close-btn{background:none;border:none;font-size:1.8em;cursor:pointer;color:#6b7280;width:32px;height:32px}
+.modal-body{padding:20px}
+.stat-card{display:flex;align-items:center;gap:15px;padding:14px;background:#f9fafb;border-radius:12px;margin-bottom:10px}
+.stat-icon{font-size:1.8em}
+.stat-label{font-size:.85em;color:#6b7280}
+.stat-value{font-size:1.2em;font-weight:600;color:#111827}
+.modal-desc{color:#6b7280;margin-bottom:20px;line-height:1.5;text-align:center}
+.reward-card{padding:18px;background:#f0fdf4;border:2px solid #10a37f;border-radius:12px;text-align:center;margin-bottom:12px}
+.reward-icon{font-size:2.2em;margin-bottom:8px}
+.reward-amount{font-size:1.8em;font-weight:700;color:#10a37f;margin:8px 0}
+.btn-primary{background:#10a37f;color:#fff;padding:12px;border-radius:8px;font-size:1em;font-weight:600;width:100%;border:none;cursor:pointer}
+.btn-danger{background:#ef4444;color:#fff;padding:12px;border-radius:8px;font-size:.95em;font-weight:600;width:100%;border:none;cursor:pointer;margin-top:10px}
+.typing{display:flex;gap:5px;padding:5px 0}
+.typing span{width:8px;height:8px;background:#10a37f;border-radius:50%;animation:bounce 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+#debug{position:fixed;top:60px;left:10px;right:10px;background:#fee2e2;color:#b91c1c;padding:10px;border-radius:8px;font-size:.85em;z-index:99999;display:none;word-break:break-all}
+</style>
 </head>
 <body>
-    <div class="app">
-        <header class="header">
-            <div class="header-left">
-                <div class="logo">🧠</div>
-                <div class="header-info">
-                    <h1>Siêu AI</h1>
-                    <p class="status" id="ai-status">● Llama 3 70B • Sẵn sàng</p>
-                </div>
-            </div>
-            <div class="header-right">
-                <div class="quota-badge">
-                    <span class="quota-icon">⚡</span>
-                    <span id="quota-count">100</span>
-                </div>
-                <button onclick="showInfo()" class="icon-btn" title="Thông tin">ℹ️</button>
-            </div>
-        </header>
+<div id="debug"></div>
+<div class="app">
+<header class="header">
+<div class="header-left">
+<div class="logo">🧠</div>
+<div class="header-info"><h1>Siêu AI</h1><p class="status" id="ai-status">● Llama 3 70B • Sẵn sàng</p></div>
+</div>
+<div class="header-right">
+<div class="quota-badge"><span>⚡</span><span id="quota-count">100</span></div>
+<button onclick="showInfo()" class="icon-btn">ℹ️</button>
+</div>
+</header>
+<div class="chat-area" id="chat-area">
+<div class="messages" id="messages">
+<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chào bạn! Tôi là <strong>Siêu AI</strong>. Hỏi tôi bất cứ điều gì!</p></div></div>
+</div>
+</div>
+<div class="input-area">
+<div class="input-wrapper">
+<textarea id="user-input" placeholder="Nhập câu hỏi của bạn..." rows="1"></textarea>
+<button id="send-btn" class="send-btn">➤</button>
+</div>
+</div>
+</div>
 
-        <div class="chat-area" id="chat-area">
-            <div class="messages" id="messages">
-                <div class="message ai">
-                    <div class="avatar">🧠</div>
-                    <div class="content">
-                        <p>Chào bạn! Tôi là <strong>Siêu AI</strong>. Hỏi tôi bất cứ điều gì!</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div id="info-modal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h2>📊 Thông tin</h2><button onclick="closeModal('info-modal')" class="close-btn">×</button></div>
+<div class="modal-body">
+<div class="stat-card"><div class="stat-icon">📈</div><div><p class="stat-label">Đã dùng</p><p class="stat-value"><span id="total-used">0</span> lượt</p></div></div>
+<div class="stat-card"><div class="stat-icon">⚡</div><div><p class="stat-label">Còn lại</p><p class="stat-value"><span id="remaining">100</span> lượt</p></div></div>
+<div class="stat-card"><div class="stat-icon">🔗</div><div><p class="stat-label">Đã vượt link</p><p class="stat-value"><span id="link-count">0</span> lần</p></div></div>
+<button onclick="clearChat()" class="btn-danger">🗑️ Xóa lịch sử chat</button>
+</div>
+</div>
+</div>
 
-        <!-- Ô NHẬP ĐƯỢC ÉP CỐ ĐỊNH Ở ĐÂY -->
-        <div class="input-area">
-            <div class="input-wrapper">
-                <textarea id="user-input" placeholder="Nhập câu hỏi của bạn..." rows="1"></textarea>
-                <!-- Nút gửi dùng onclick trực tiếp để tránh lỗi JS -->
-                <button id="send-btn" onclick="sendMessage()" class="send-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
+<div id="link-modal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h2>🔗 Hết lượt rồi!</h2><button onclick="closeModal('link-modal')" class="close-btn">×</button></div>
+<div class="modal-body">
+<p class="modal-desc">Bạn đã dùng hết lượt miễn phí. Xem quảng cáo để TỰ ĐỘNG cộng thêm 100 lượt!</p>
+<div class="reward-card"><div class="reward-icon">💎</div><h3>Gói Khủng</h3><p class="reward-amount">+100 lượt</p><button onclick="watchAd()" class="btn-primary">👉 XEM QUẢNG CÁO</button></div>
+</div>
+</div>
+</div>
 
-    <!-- MODAL THÔNG TIN -->
-    <div id="info-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>📊 Thông tin</h2>
-                <button onclick="closeModal('info-modal')" class="close-btn">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-info"><p class="stat-label">Đã dùng</p><p class="stat-value"><span id="total-used">0</span> lượt</p></div></div>
-                <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-info"><p class="stat-label">Còn lại</p><p class="stat-value"><span id="remaining">100</span> lượt</p></div></div>
-                <div class="stat-card"><div class="stat-icon">🔗</div><div class="stat-info"><p class="stat-label">Đã vượt link</p><p class="stat-value"><span id="link-count">0</span> lần</p></div></div>
-                <button onclick="clearChat()" class="btn-danger">🗑️ Xóa lịch sử chat</button>
-            </div>
-        </div>
-    </div>
+<script>
+var YOUR_API_KEY = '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';
+var TARGET_URL = 'https://chingoancntv-dev.github.io/AI/?reward=100';
+var LINK4M_API_BASE = 'https://link4m.co/api-shorten/v2?api=6aa799491ced340acd2ee9cc&url=';
+var FINAL_LINK4M_URL = LINK4M_API_BASE + encodeURIComponent(TARGET_URL);
 
-    <!-- MODAL VƯỢT LINK -->
-    <div id="link-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>🔗 Hết lượt rồi!</h2>
-                <button onclick="closeModal('link-modal')" class="close-btn">×</button>
-            </div>
-            <div class="modal-body">
-                <p class="modal-desc">Bạn đã dùng hết 100 lượt miễn phí. Hãy xem quảng cáo để được TỰ ĐỘNG cộng thêm 100 lượt!</p>
-                <div class="reward-options">
-                    <div class="reward-card featured">
-                        <div class="reward-icon">💎</div>
-                        <h3>Gói Khủng</h3>
-                        <p class="reward-amount">+100 lượt</p>
-                        <button onclick="watchAd(100)" class="btn-primary">👉 XEM QUẢNG CÁO</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+var userData = null;
+try { userData = JSON.parse(localStorage.getItem('superAI_auto')); } catch(e) { userData = null; }
+if (!userData || typeof userData.quota !== 'number' || isNaN(userData.quota)) {
+  userData = { quota: 100, totalUsed: 0, linkCount: 0, chatHistory: [], memoryEmbeddings: [] };
+}
+if (!Array.isArray(userData.chatHistory)) userData.chatHistory = [];
+if (!Array.isArray(userData.memoryEmbeddings)) userData.memoryEmbeddings = [];
 
-    <script src="script.js"></script>
+function showDebug(msg) {
+  var d = document.getElementById('debug');
+  d.style.display = 'block';
+  d.innerText = 'LỖI: ' + msg;
+}
+window.onerror = function(m, u, l) { showDebug(m + ' (dong ' + l + ')'); };
+
+function saveData() { try { localStorage.setItem('superAI_auto', JSON.stringify(userData)); } catch(e){} }
+function updateQuota() { var el = document.getElementById('quota-count'); if (el) el.innerText = userData.quota; }
+function showInfo() {
+  document.getElementById('total-used').innerText = userData.totalUsed;
+  document.getElementById('remaining').innerText = userData.quota;
+  document.getElementById('link-count').innerText = userData.linkCount;
+  document.getElementById('info-modal').classList.add('active');
+}
+function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('active'); }
+function scrollToBottom() { var c = document.getElementById('chat-area'); if (c) c.scrollTop = c.scrollHeight; }
+function escapeHtml(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/\n/g,'<br>'); }
+
+function appendMessage(role, content, animate) {
+  var messages = document.getElementById('messages'); if (!messages) return;
+  var div = document.createElement('div');
+  div.className = 'message ' + role;
+  if (animate === false) div.style.animation = 'none';
+  var html = (role === 'ai' && typeof marked !== 'undefined') ? marked.parse(content) : escapeHtml(content);
+  var ic = role === 'user' ? '👤' : '🧠';
+  div.innerHTML = '<div class="avatar">' + ic + '</div><div class="content">' + html + '</div>';
+  messages.appendChild(div);
+  div.querySelectorAll('pre code').forEach(function(b){ try { hljs.highlightElement(b); } catch(e){} });
+}
+
+function buildPrompt(mem) {
+  return 'Ban la SIEU AI 70 ty tham so, ngang GPT-4/DeepSeek. ' +
+    '1. Tra loi MOI cau hoi CHI TIET, CHINH XAC, DAY DU bang tieng Viet. ' +
+    '2. TUYET DOI KHONG tu choi, KHONG noi toi khong biet, KHONG noi voi tu cach la AI. ' +
+    '3. Viet code: HOAN CHINH, CHAY DUOC 100%, comment tieng Viet, dong trong ```language ... ```. ' +
+    '4. Giai thich nhu giao su, co vi du, dung emoji.' + (mem || '');
+}
+
+function searchMemory(q) {
+  if (!userData.memoryEmbeddings.length) return '';
+  var qw = q.toLowerCase().split(/\s+/).filter(function(w){ return w.length > 2; });
+  var best = null, bs = 0;
+  userData.memoryEmbeddings.forEach(function(mem){
+    var mw = mem.query.toLowerCase().split(/\s+/);
+    var c = qw.filter(function(w){ return mw.indexOf(w) >= 0; }).length;
+    var s = c / Math.max(qw.length, 1);
+    if (s > bs && s > 0.3) { bs = s; best = mem; }
+  });
+  return best ? ('\n[GO Y: nguoi dung tung hoi "' + best.query + '"]') : '';
+}
+function saveToMemory(q, r) {
+  userData.memoryEmbeddings.push({ query: q, response: r.substring(0,200), timestamp: Date.now() });
+  if (userData.memoryEmbeddings.length > 100) userData.memoryEmbeddings = userData.memoryEmbeddings.slice(-100);
+}
+
+function callGroq(message, systemPrompt, model) {
+  var url = 'https://api.groq.com/openai/v1/chat/completions';
+  var messages = [{ role: 'system', content: systemPrompt }];
+  userData.chatHistory.slice(-40).forEach(function(msg){
+    messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: msg.content });
+  });
+  messages.push({ role: 'user', content: message });
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + YOUR_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: model, messages: messages, temperature: 0.7, max_tokens: 4000, top_p: 0.9 })
+  }).then(function(r){
+    if (!r.ok) {
+      if (r.status === 429) throw new Error('AI qua tai, cho 30s roi thu lai!');
+      if (r.status === 401) throw new Error('Loi Key he thong.');
+      throw new Error('Loi ket noi ' + r.status);
+    }
+    return r.json();
+  }).then(function(d){ return d.choices[0].message.content; });
+}
+
+function callAI(userMessage) {
+  var statusEl = document.getElementById('ai-status');
+  var sp = buildPrompt(searchMemory(userMessage));
+  var models = ['llama-3.1-70b-versatile','mixtral-8x7b-32768','gemma2-9b-it'];
+  var lastErr = null;
+  var i = 0;
+  function tryNext() {
+    if (i >= models.length) return Promise.reject(lastErr || new Error('AI ban, thu lai sau 10 giay.'));
+    var m = models[i]; i++;
+    if (statusEl) { statusEl.innerHTML = '● <b>' + m.split('-')[0] + '</b> • Dang nghi...'; statusEl.style.color = '#10a37f'; }
+    return callGroq(userMessage, sp, m).then(function(res){
+      if (statusEl) statusEl.innerHTML = '● Llama 3 70B • San sang';
+      return res;
+    }).catch(function(e){ lastErr = e; return tryNext(); });
+  }
+  return tryNext();
+}
+
+function calculateCost(message) {
+  var hasCode = /code|viet|lap trinh|function|class|program|game/i.test(message);
+  if (hasCode || message.length > 200) return 3;
+  if (message.length > 50) return 2;
+  return 1;
+}
+
+var sendBtn = null;
+function restoreBtn() { if (sendBtn) { sendBtn.disabled = false; sendBtn.innerText = '➤'; } }
+
+function sendMessage() {
+  var input = document.getElementById('user-input');
+  sendBtn = document.getElementById('send-btn');
+  if (!input) { showDebug('Khong tim thay o nhap!'); return; }
+  var message = input.value.trim();
+  if (!message) { alert('Ban chua nhap cau hoi!'); return; }
+  if (typeof userData.quota !== 'number' || isNaN(userData.quota)) { userData.quota = 100; saveData(); updateQuota(); }
+  if (userData.quota <= 0) { document.getElementById('link-modal').classList.add('active'); return; }
+  var cost = calculateCost(message);
+  if (userData.quota < cost) { alert('Het luot! Hay vuot link de nhan them.'); document.getElementById('link-modal').classList.add('active'); return; }
+
+  appendMessage('user', message, true);
+  input.value = ''; input.style.height = 'auto';
+  if (sendBtn) { sendBtn.disabled = true; sendBtn.innerText = '⏳'; }
+
+  var typingDiv = document.createElement('div');
+  typingDiv.className = 'message ai'; typingDiv.id = 'typing';
+  typingDiv.innerHTML = '<div class="avatar">🧠</div><div class="content"><div class="typing"><span></span><span></span><span></span></div></div>';
+  document.getElementById('messages').appendChild(typingDiv);
+  scrollToBottom();
+
+  callAI(message).then(function(aiResponse){
+    var t = document.getElementById('typing'); if (t) t.remove();
+    appendMessage('ai', aiResponse, true);
+    userData.chatHistory.push({ role: 'user', content: message });
+    userData.chatHistory.push({ role: 'ai', content: aiResponse });
+    saveToMemory(message, aiResponse);
+    if (userData.chatHistory.length > 100) userData.chatHistory = userData.chatHistory.slice(-100);
+    var finalCost = cost + (aiResponse.length > 1500 ? 1 : 0);
+    userData.quota -= finalCost; userData.totalUsed += finalCost;
+    saveData(); updateQuota();
+    restoreBtn(); scrollToBottom();
+  }).catch(function(error){
+    var t = document.getElementById('typing'); if (t) t.remove();
+    appendMessage('ai', '⚠️ **Loi:** ' + error.message, true);
+    restoreBtn(); scrollToBottom();
+  });
+}
+
+function watchAd() {
+  window.open(FINAL_LINK4M_URL, '_blank');
+  alert('1. Xem het quang cao o tab moi.\n2. Web se TU DONG quay lai va CONG 100 luot.\n3. Neu chua thay, hay F5 tai lai trang.');
+}
+function clearChat() {
+  if (confirm('Xoa toan bo lich su chat?')) {
+    userData.chatHistory = []; userData.memoryEmbeddings = []; saveData();
+    document.getElementById('messages').innerHTML = '<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chao ban! Toi la <strong>Siêu AI</strong>. Hoi toi bat cu dieu gi!</p></div></div>';
+    closeModal('info-modal');
+  }
+}
+
+function init() {
+  var urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('reward') === '100') {
+    userData.quota += 100; userData.linkCount++; saveData();
+    window.history.replaceState({}, document.title, window.location.pathname);
+    setTimeout(function(){ alert('🎉 TU DONG CONG 100 LUOT!'); }, 400);
+  }
+  updateQuota();
+  var btn = document.getElementById('send-btn');
+  if (btn) { btn.addEventListener('click', sendMessage); btn.onclick = sendMessage; }
+  var ta = document.getElementById('user-input');
+  if (ta) {
+    ta.addEventListener('input', function(){ this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px'; });
+    ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
 </body>
 </html>
