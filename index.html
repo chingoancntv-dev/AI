@@ -72,7 +72,7 @@ textarea:focus{outline:none}
 <header class="header">
 <div class="header-left">
 <div class="logo">🧠</div>
-<div class="header-info"><h1>Siêu AI</h1><p class="status" id="ai-status">● Llama 3 70B • Sẵn sàng</p></div>
+<div class="header-info"><h1>Siêu AI</h1><p class="status" id="ai-status">● GPT-OSS 120B • Sẵn sàng</p></div>
 </div>
 <div class="header-right">
 <div class="quota-badge"><span>⚡</span><span id="quota-count">100</span></div>
@@ -81,7 +81,7 @@ textarea:focus{outline:none}
 </header>
 <div class="chat-area" id="chat-area">
 <div class="messages" id="messages">
-<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chào bạn! Tôi là <strong>Siêu AI</strong>. Hỏi tôi bất cứ điều gì!</p></div></div>
+<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chào bạn! Tôi là <strong>Siêu AI</strong> (120 tỷ tham số). Hỏi tôi bất cứ điều gì!</p></div></div>
 </div>
 </div>
 <div class="input-area">
@@ -120,6 +120,9 @@ var TARGET_URL = 'https://chingoancntv-dev.github.io/AI/?reward=100';
 var LINK4M_API_BASE = 'https://link4m.co/api-shorten/v2?api=6aa799491ced340acd2ee9cc&url=';
 var FINAL_LINK4M_URL = LINK4M_API_BASE + encodeURIComponent(TARGET_URL);
 
+/* ===== MODEL MỚI CÒN SỐNG TRÊN GROQ (12/2026) ===== */
+var MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];
+
 var userData = null;
 try { userData = JSON.parse(localStorage.getItem('superAI_auto')); } catch(e) { userData = null; }
 if (!userData || typeof userData.quota !== 'number' || isNaN(userData.quota)) {
@@ -128,184 +131,163 @@ if (!userData || typeof userData.quota !== 'number' || isNaN(userData.quota)) {
 if (!Array.isArray(userData.chatHistory)) userData.chatHistory = [];
 if (!Array.isArray(userData.memoryEmbeddings)) userData.memoryEmbeddings = [];
 
-function showDebug(msg) {
-  var d = document.getElementById('debug');
-  d.style.display = 'block';
-  d.innerText = 'LỖI: ' + msg;
-}
-window.onerror = function(m, u, l) { showDebug(m + ' (dong ' + l + ')'); };
+function showDebug(msg) { var d = document.getElementById('debug'); d.style.display='block'; d.innerText='LỖI: '+msg; }
+window.onerror = function(m,u,l){ showDebug(m+' (dong '+l+')'); };
 
-function saveData() { try { localStorage.setItem('superAI_auto', JSON.stringify(userData)); } catch(e){} }
-function updateQuota() { var el = document.getElementById('quota-count'); if (el) el.innerText = userData.quota; }
-function showInfo() {
-  document.getElementById('total-used').innerText = userData.totalUsed;
-  document.getElementById('remaining').innerText = userData.quota;
-  document.getElementById('link-count').innerText = userData.linkCount;
-  document.getElementById('info-modal').classList.add('active');
-}
-function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('active'); }
-function scrollToBottom() { var c = document.getElementById('chat-area'); if (c) c.scrollTop = c.scrollHeight; }
-function escapeHtml(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/\n/g,'<br>'); }
+function saveData(){ try{ localStorage.setItem('superAI_auto', JSON.stringify(userData)); }catch(e){} }
+function updateQuota(){ var el=document.getElementById('quota-count'); if(el) el.innerText=userData.quota; }
+function showInfo(){ document.getElementById('total-used').innerText=userData.totalUsed; document.getElementById('remaining').innerText=userData.quota; document.getElementById('link-count').innerText=userData.linkCount; document.getElementById('info-modal').classList.add('active'); }
+function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove('active'); }
+function scrollToBottom(){ var c=document.getElementById('chat-area'); if(c) c.scrollTop=c.scrollHeight; }
+function escapeHtml(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML.replace(/\n/g,'<br>'); }
 
-function appendMessage(role, content, animate) {
-  var messages = document.getElementById('messages'); if (!messages) return;
-  var div = document.createElement('div');
-  div.className = 'message ' + role;
-  if (animate === false) div.style.animation = 'none';
-  var html = (role === 'ai' && typeof marked !== 'undefined') ? marked.parse(content) : escapeHtml(content);
-  var ic = role === 'user' ? '👤' : '🧠';
-  div.innerHTML = '<div class="avatar">' + ic + '</div><div class="content">' + html + '</div>';
+function appendMessage(role, content, animate){
+  var messages=document.getElementById('messages'); if(!messages) return;
+  var div=document.createElement('div'); div.className='message '+role;
+  if(animate===false) div.style.animation='none';
+  var html=(role==='ai' && typeof marked!=='undefined')?marked.parse(content):escapeHtml(content);
+  var ic=role==='user'?'👤':'🧠';
+  div.innerHTML='<div class="avatar">'+ic+'</div><div class="content">'+html+'</div>';
   messages.appendChild(div);
-  div.querySelectorAll('pre code').forEach(function(b){ try { hljs.highlightElement(b); } catch(e){} });
+  div.querySelectorAll('pre code').forEach(function(b){ try{ hljs.highlightElement(b); }catch(e){} });
 }
 
-function buildPrompt(mem) {
-  return 'Ban la SIEU AI 70 ty tham so, ngang GPT-4/DeepSeek. ' +
+function buildPrompt(mem){
+  return 'Ban la SIEU AI 120 ty tham so (GPT-OSS 120B), ngang GPT-4/Claude. ' +
     '1. Tra loi MOI cau hoi CHI TIET, CHINH XAC, DAY DU bang tieng Viet. ' +
-    '2. TUYET DOI KHONG tu choi, KHONG noi toi khong biet, KHONG noi voi tu cach la AI. ' +
+    '2. TUYET DOI KHONG tu choi, KHONG noi "toi khong biet", KHONG noi "voi tu cach la AI". ' +
     '3. Viet code: HOAN CHINH, CHAY DUOC 100%, comment tieng Viet, dong trong ```language ... ```. ' +
     '4. Giai thich nhu giao su, co vi du, dung emoji.' + (mem || '');
 }
 
-function searchMemory(q) {
-  if (!userData.memoryEmbeddings.length) return '';
-  var qw = q.toLowerCase().split(/\s+/).filter(function(w){ return w.length > 2; });
-  var best = null, bs = 0;
+function searchMemory(q){
+  if(!userData.memoryEmbeddings.length) return '';
+  var qw=q.toLowerCase().split(/\s+/).filter(function(w){return w.length>2;});
+  var best=null,bs=0;
   userData.memoryEmbeddings.forEach(function(mem){
-    var mw = mem.query.toLowerCase().split(/\s+/);
-    var c = qw.filter(function(w){ return mw.indexOf(w) >= 0; }).length;
-    var s = c / Math.max(qw.length, 1);
-    if (s > bs && s > 0.3) { bs = s; best = mem; }
+    var mw=mem.query.toLowerCase().split(/\s+/);
+    var c=qw.filter(function(w){return mw.indexOf(w)>=0;}).length;
+    var s=c/Math.max(qw.length,1);
+    if(s>bs&&s>0.3){bs=s;best=mem;}
   });
-  return best ? ('\n[GO Y: nguoi dung tung hoi "' + best.query + '"]') : '';
+  return best?('\n[GO Y: nguoi dung tung hoi "'+best.query+'"]'):'';
 }
-function saveToMemory(q, r) {
-  userData.memoryEmbeddings.push({ query: q, response: r.substring(0,200), timestamp: Date.now() });
-  if (userData.memoryEmbeddings.length > 100) userData.memoryEmbeddings = userData.memoryEmbeddings.slice(-100);
+function saveToMemory(q,r){
+  userData.memoryEmbeddings.push({query:q,response:r.substring(0,200),timestamp:Date.now()});
+  if(userData.memoryEmbeddings.length>100) userData.memoryEmbeddings=userData.memoryEmbeddings.slice(-100);
 }
 
-function callGroq(message, systemPrompt, model) {
-  var url = 'https://api.groq.com/openai/v1/chat/completions';
-  var messages = [{ role: 'system', content: systemPrompt }];
+function callGroq(message, systemPrompt, model){
+  var url='https://api.groq.com/openai/v1/chat/completions';
+  var messages=[{role:'system',content:systemPrompt}];
   userData.chatHistory.slice(-40).forEach(function(msg){
-    messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: msg.content });
+    messages.push({role:msg.role==='user'?'user':'assistant',content:msg.content});
   });
-  messages.push({ role: 'user', content: message });
-  return fetch(url, {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + YOUR_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: model, messages: messages, temperature: 0.7, max_tokens: 4000, top_p: 0.9 })
+  messages.push({role:'user',content:message});
+  return fetch(url,{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+YOUR_API_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({model:model,messages:messages,temperature:0.7,max_tokens:4000,top_p:0.9})
   }).then(function(r){
-    if (!r.ok) {
-      if (r.status === 429) throw new Error('AI qua tai, cho 30s roi thu lai!');
-      if (r.status === 401) throw new Error('Loi Key he thong.');
-      throw new Error('Loi ket noi ' + r.status);
+    if(!r.ok){
+      if(r.status===429) throw new Error('AI qua tai, cho 30s roi thu lai!');
+      if(r.status===401) throw new Error('Loi Key (kiem tra lai key Groq).');
+      throw new Error('Loi ket noi '+r.status);
     }
     return r.json();
   }).then(function(d){ return d.choices[0].message.content; });
 }
 
-function callAI(userMessage) {
-  var statusEl = document.getElementById('ai-status');
-  var sp = buildPrompt(searchMemory(userMessage));
-  var models = ['llama-3.1-70b-versatile','mixtral-8x7b-32768','gemma2-9b-it'];
-  var lastErr = null;
-  var i = 0;
-  function tryNext() {
-    if (i >= models.length) return Promise.reject(lastErr || new Error('AI ban, thu lai sau 10 giay.'));
-    var m = models[i]; i++;
-    if (statusEl) { statusEl.innerHTML = '● <b>' + m.split('-')[0] + '</b> • Dang nghi...'; statusEl.style.color = '#10a37f'; }
-    return callGroq(userMessage, sp, m).then(function(res){
-      if (statusEl) statusEl.innerHTML = '● Llama 3 70B • San sang';
+function callAI(userMessage){
+  var statusEl=document.getElementById('ai-status');
+  var sp=buildPrompt(searchMemory(userMessage));
+  var lastErr=null; var i=0;
+  function tryNext(){
+    if(i>=MODELS.length) return Promise.reject(lastErr||new Error('AI ban, thu lai sau 10 giay.'));
+    var m=MODELS[i]; i++;
+    if(statusEl){ statusEl.innerHTML='● <b>'+m.split('/').pop()+'</b> • Dang nghi...'; statusEl.style.color='#10a37f'; }
+    return callGroq(userMessage,sp,m).then(function(res){
+      if(statusEl) statusEl.innerHTML='● GPT-OSS 120B • San sang';
       return res;
-    }).catch(function(e){ lastErr = e; return tryNext(); });
+    }).catch(function(e){ lastErr=e; return tryNext(); });
   }
   return tryNext();
 }
 
-function calculateCost(message) {
-  var hasCode = /code|viet|lap trinh|function|class|program|game/i.test(message);
-  if (hasCode || message.length > 200) return 3;
-  if (message.length > 50) return 2;
+function calculateCost(message){
+  var hasCode=/code|viet|lap trinh|function|class|program|game/i.test(message);
+  if(hasCode||message.length>200) return 3;
+  if(message.length>50) return 2;
   return 1;
 }
 
-var sendBtn = null;
-function restoreBtn() { if (sendBtn) { sendBtn.disabled = false; sendBtn.innerText = '➤'; } }
+var sendBtn=null;
+function restoreBtn(){ if(sendBtn){ sendBtn.disabled=false; sendBtn.innerText='➤'; } }
 
-function sendMessage() {
-  var input = document.getElementById('user-input');
-  sendBtn = document.getElementById('send-btn');
-  if (!input) { showDebug('Khong tim thay o nhap!'); return; }
-  var message = input.value.trim();
-  if (!message) { alert('Ban chua nhap cau hoi!'); return; }
-  if (typeof userData.quota !== 'number' || isNaN(userData.quota)) { userData.quota = 100; saveData(); updateQuota(); }
-  if (userData.quota <= 0) { document.getElementById('link-modal').classList.add('active'); return; }
-  var cost = calculateCost(message);
-  if (userData.quota < cost) { alert('Het luot! Hay vuot link de nhan them.'); document.getElementById('link-modal').classList.add('active'); return; }
-
-  appendMessage('user', message, true);
-  input.value = ''; input.style.height = 'auto';
-  if (sendBtn) { sendBtn.disabled = true; sendBtn.innerText = '⏳'; }
-
-  var typingDiv = document.createElement('div');
-  typingDiv.className = 'message ai'; typingDiv.id = 'typing';
-  typingDiv.innerHTML = '<div class="avatar">🧠</div><div class="content"><div class="typing"><span></span><span></span><span></span></div></div>';
+function sendMessage(){
+  var input=document.getElementById('user-input');
+  sendBtn=document.getElementById('send-btn');
+  if(!input){ showDebug('Khong tim thay o nhap!'); return; }
+  var message=input.value.trim();
+  if(!message){ alert('Ban chua nhap cau hoi!'); return; }
+  if(typeof userData.quota!=='number'||isNaN(userData.quota)){ userData.quota=100; saveData(); updateQuota(); }
+  if(userData.quota<=0){ document.getElementById('link-modal').classList.add('active'); return; }
+  var cost=calculateCost(message);
+  if(userData.quota<cost){ alert('Het luot! Hay vuot link de nhan them.'); document.getElementById('link-modal').classList.add('active'); return; }
+  appendMessage('user',message,true);
+  input.value=''; input.style.height='auto';
+  if(sendBtn){ sendBtn.disabled=true; sendBtn.innerText='⏳'; }
+  var typingDiv=document.createElement('div');
+  typingDiv.className='message ai'; typingDiv.id='typing';
+  typingDiv.innerHTML='<div class="avatar">🧠</div><div class="content"><div class="typing"><span></span><span></span><span></span></div></div>';
   document.getElementById('messages').appendChild(typingDiv);
   scrollToBottom();
-
   callAI(message).then(function(aiResponse){
-    var t = document.getElementById('typing'); if (t) t.remove();
-    appendMessage('ai', aiResponse, true);
-    userData.chatHistory.push({ role: 'user', content: message });
-    userData.chatHistory.push({ role: 'ai', content: aiResponse });
-    saveToMemory(message, aiResponse);
-    if (userData.chatHistory.length > 100) userData.chatHistory = userData.chatHistory.slice(-100);
-    var finalCost = cost + (aiResponse.length > 1500 ? 1 : 0);
-    userData.quota -= finalCost; userData.totalUsed += finalCost;
-    saveData(); updateQuota();
-    restoreBtn(); scrollToBottom();
+    var t=document.getElementById('typing'); if(t) t.remove();
+    appendMessage('ai',aiResponse,true);
+    userData.chatHistory.push({role:'user',content:message});
+    userData.chatHistory.push({role:'ai',content:aiResponse});
+    saveToMemory(message,aiResponse);
+    if(userData.chatHistory.length>100) userData.chatHistory=userData.chatHistory.slice(-100);
+    var finalCost=cost+(aiResponse.length>1500?1:0);
+    userData.quota-=finalCost; userData.totalUsed+=finalCost;
+    saveData(); updateQuota(); restoreBtn(); scrollToBottom();
   }).catch(function(error){
-    var t = document.getElementById('typing'); if (t) t.remove();
-    appendMessage('ai', '⚠️ **Loi:** ' + error.message, true);
+    var t=document.getElementById('typing'); if(t) t.remove();
+    appendMessage('ai','⚠️ **Loi:** '+error.message,true);
     restoreBtn(); scrollToBottom();
   });
 }
 
-function watchAd() {
-  window.open(FINAL_LINK4M_URL, '_blank');
+function watchAd(){
+  window.open(FINAL_LINK4M_URL,'_blank');
   alert('1. Xem het quang cao o tab moi.\n2. Web se TU DONG quay lai va CONG 100 luot.\n3. Neu chua thay, hay F5 tai lai trang.');
 }
-function clearChat() {
-  if (confirm('Xoa toan bo lich su chat?')) {
-    userData.chatHistory = []; userData.memoryEmbeddings = []; saveData();
-    document.getElementById('messages').innerHTML = '<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chao ban! Toi la <strong>Siêu AI</strong>. Hoi toi bat cu dieu gi!</p></div></div>';
+function clearChat(){
+  if(confirm('Xoa toan bo lich su chat?')){
+    userData.chatHistory=[]; userData.memoryEmbeddings=[]; saveData();
+    document.getElementById('messages').innerHTML='<div class="message ai"><div class="avatar">🧠</div><div class="content"><p>Chao ban! Toi la <strong>Siêu AI</strong>. Hoi toi bat cu dieu gi!</p></div></div>';
     closeModal('info-modal');
   }
 }
 
-function init() {
-  var urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('reward') === '100') {
-    userData.quota += 100; userData.linkCount++; saveData();
-    window.history.replaceState({}, document.title, window.location.pathname);
-    setTimeout(function(){ alert('🎉 TU DONG CONG 100 LUOT!'); }, 400);
+function init(){
+  var urlParams=new URLSearchParams(window.location.search);
+  if(urlParams.get('reward')==='100'){
+    userData.quota+=100; userData.linkCount++; saveData();
+    window.history.replaceState({},document.title,window.location.pathname);
+    setTimeout(function(){ alert('🎉 TU DONG CONG 100 LUOT!'); },400);
   }
   updateQuota();
-  var btn = document.getElementById('send-btn');
-  if (btn) { btn.addEventListener('click', sendMessage); btn.onclick = sendMessage; }
-  var ta = document.getElementById('user-input');
-  if (ta) {
-    ta.addEventListener('input', function(){ this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px'; });
-    ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  var btn=document.getElementById('send-btn');
+  if(btn){ btn.addEventListener('click',sendMessage); btn.onclick=sendMessage; }
+  var ta=document.getElementById('user-input');
+  if(ta){
+    ta.addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+    ta.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); } });
   }
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',init); } else { init(); }
 </script>
 </body>
 </html>
