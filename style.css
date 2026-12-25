@@ -2,66 +2,64 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
 }
 
 html, body {
     height: 100%;
+    width: 100%;
     overflow: hidden;
     background: #f7f7f8;
-}
-
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    position: fixed; /* CHỐNG CUỐN TRANG TRÊN MOBILE */
 }
 
 .app {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    height: 100dvh; /* Cho mobile */
+    height: 100dvh; /* Dynamic viewport - tính đúng cả browser UI */
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     background: white;
     box-shadow: 0 0 20px rgba(0,0,0,0.1);
     position: relative;
+    overflow: hidden;
 }
 
-/* HEADER */
+/* ========== HEADER ========== */
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 20px;
+    padding: 12px 16px;
     background: white;
     border-bottom: 1px solid #e5e5e5;
     flex-shrink: 0;
-    z-index: 10;
+    z-index: 100;
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .logo {
-    font-size: 2em;
+    font-size: 1.8em;
 }
 
 .header-info h1 {
-    font-size: 1.2em;
+    font-size: 1.1em;
     font-weight: 600;
     color: #202123;
     margin: 0;
 }
 
 .status {
-    font-size: 0.75em;
+    font-size: 0.7em;
     color: #10a37f;
     margin-top: 2px;
 }
@@ -69,7 +67,7 @@ body {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .quota-badge {
@@ -81,46 +79,41 @@ body {
     border-radius: 20px;
     font-size: 0.9em;
     font-weight: 600;
-}
-
-.quota-icon {
-    font-size: 1.1em;
+    color: #202123;
 }
 
 .icon-btn {
     background: none;
     border: none;
-    font-size: 1.3em;
+    font-size: 1.2em;
     cursor: pointer;
     padding: 5px;
-    border-radius: 5px;
-    transition: background 0.2s;
+    width: auto;
 }
 
-.icon-btn:hover {
-    background: #f0f0f0;
-}
-
-/* CHAT AREA - QUAN TRỌNG: PHẢI CO GIÃN ĐỂ INPUT LUÔN THẤY */
+/* ========== CHAT AREA ========== */
 .chat-area {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    /* QUAN TRỌNG: Chừa chỗ cho input fixed bên dưới */
+    padding-bottom: 100px;
     background: white;
-    min-height: 0; /* Bắt buộc để flex hoạt động */
 }
 
 .messages {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
     max-width: 800px;
     margin: 0 auto;
 }
 
 .message {
     display: flex;
-    gap: 15px;
+    gap: 12px;
     animation: fadeIn 0.3s ease;
 }
 
@@ -129,16 +122,19 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
+.message.user {
+    flex-direction: row-reverse;
+}
+
 .avatar {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.3em;
+    font-size: 1.2em;
     flex-shrink: 0;
-    background: #f0f0f0;
 }
 
 .message.ai .avatar {
@@ -146,14 +142,17 @@ body {
 }
 
 .message.user .avatar {
-    background: #5436da;
+    background: linear-gradient(135deg, #5436da 0%, #4a2fc0 100%);
 }
 
 .content {
     flex: 1;
+    max-width: 85%;
     line-height: 1.6;
     color: #374151;
     font-size: 0.95em;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .content p {
@@ -179,15 +178,16 @@ body {
 }
 
 .content pre {
-    background: #282c34;
-    color: #abb2bf;
-    padding: 15px;
-    border-radius: 8px;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 10px;
     overflow-x: auto;
     margin: 10px 0;
     font-family: 'Courier New', monospace;
-    font-size: 0.9em;
+    font-size: 0.85em;
     line-height: 1.5;
+    max-width: 100%;
 }
 
 .content code {
@@ -205,31 +205,40 @@ body {
     padding: 0;
 }
 
-/* INPUT AREA - SỬA LỖI: LUÔN HIỂN THỊ Ở DƯỚI CÙNG */
+/* ========== INPUT AREA - FIX CHẶT DƯỚI Đáy ========== */
 .input-area {
-    padding: 15px 20px;
+    position: fixed; /* ⭐ ÉP NÓ LUÔN Ở ĐÂY */
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px;
+    /* NÉ THANH ĐIỀU HƯỚNG ANDROID/IOS */
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
     background: white;
     border-top: 1px solid #e5e5e5;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 10;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    z-index: 1000;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 .input-wrapper {
-    max-width: 800px;
-    margin: 0 auto;
     display: flex;
     gap: 10px;
     align-items: flex-end;
     background: #f9f9f9;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 10px;
-    transition: border-color 0.2s;
+    border: 1.5px solid #e5e5e5;
+    border-radius: 24px; /* Bo tròn kiểu ChatGPT */
+    padding: 8px 8px 8px 16px;
+    transition: all 0.2s;
+    max-width: 800px;
+    margin: 0 auto;
 }
 
 .input-wrapper:focus-within {
     border-color: #10a37f;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.1);
 }
 
 textarea {
@@ -240,13 +249,19 @@ textarea {
     resize: none;
     font-family: inherit;
     line-height: 1.5;
-    max-height: 150px;
-    overflow-y: auto;
+    max-height: 120px;
     min-height: 24px;
+    padding: 6px 0;
+    overflow-y: auto;
+    color: #111827;
 }
 
 textarea:focus {
     outline: none;
+}
+
+textarea::placeholder {
+    color: #9ca3af;
 }
 
 .send-btn {
@@ -255,25 +270,32 @@ textarea:focus {
     border: none;
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 50%; /* Tròn như ChatGPT */
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s;
+    transition: all 0.2s;
     flex-shrink: 0;
+    padding: 0;
 }
 
 .send-btn:hover {
     background: #0d8c6f;
+    transform: scale(1.05);
+}
+
+.send-btn:active {
+    transform: scale(0.95);
 }
 
 .send-btn:disabled {
     background: #d1d5db;
     cursor: not-allowed;
+    transform: none;
 }
 
-/* MODAL */
+/* ========== MODAL ========== */
 .modal {
     display: none;
     position: fixed;
@@ -282,7 +304,7 @@ textarea:focus {
     width: 100%;
     height: 100%;
     background: rgba(0,0,0,0.5);
-    z-index: 1000;
+    z-index: 2000;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -297,7 +319,7 @@ textarea:focus {
     border-radius: 16px;
     max-width: 500px;
     width: 100%;
-    max-height: 90vh;
+    max-height: 85vh;
     overflow-y: auto;
     animation: slideUp 0.3s ease;
 }
@@ -311,25 +333,30 @@ textarea:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
+    padding: 18px 20px;
     border-bottom: 1px solid #e5e5e5;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
 }
 
 .modal-header h2 {
-    font-size: 1.3em;
+    font-size: 1.2em;
     color: #111827;
+    margin: 0;
 }
 
 .close-btn {
     background: none;
     border: none;
-    font-size: 2em;
+    font-size: 1.8em;
     cursor: pointer;
     color: #6b7280;
-    line-height: 1;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    width: 30px;
-    height: 30px;
+    line-height: 1;
 }
 
 .modal-body {
@@ -340,14 +367,14 @@ textarea:focus {
     display: flex;
     align-items: center;
     gap: 15px;
-    padding: 15px;
+    padding: 14px;
     background: #f9fafb;
     border-radius: 12px;
     margin-bottom: 10px;
 }
 
 .stat-icon {
-    font-size: 2em;
+    font-size: 1.8em;
 }
 
 .stat-label {
@@ -357,13 +384,13 @@ textarea:focus {
 }
 
 .stat-value {
-    font-size: 1.3em;
+    font-size: 1.2em;
     font-weight: 600;
     color: #111827;
 }
 
 .info-section {
-    margin-top: 20px;
+    margin-top: 15px;
     padding: 15px;
     background: #f9fafb;
     border-radius: 12px;
@@ -389,17 +416,18 @@ textarea:focus {
     color: #6b7280;
     margin-bottom: 20px;
     line-height: 1.5;
+    text-align: center;
 }
 
 .reward-options {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
     margin-bottom: 20px;
 }
 
 .reward-card {
-    padding: 20px;
+    padding: 18px;
     background: #f9fafb;
     border: 2px solid #e5e7eb;
     border-radius: 12px;
@@ -412,25 +440,25 @@ textarea:focus {
 }
 
 .reward-icon {
-    font-size: 2.5em;
-    margin-bottom: 10px;
+    font-size: 2.2em;
+    margin-bottom: 8px;
 }
 
 .reward-card h3 {
     font-size: 1.1em;
     color: #111827;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .reward-amount {
-    font-size: 2em;
+    font-size: 1.8em;
     font-weight: 700;
     color: #10a37f;
-    margin: 10px 0;
+    margin: 8px 0;
 }
 
 .code-input {
-    margin-top: 20px;
+    margin-top: 15px;
 }
 
 .code-input input {
@@ -454,51 +482,55 @@ textarea:focus {
     font-size: 0.95em;
 }
 
-/* BUTTONS */
+/* ========== BUTTONS CHUNG ========== */
 button {
-    width: 100%;
-    padding: 12px;
     border: none;
-    border-radius: 8px;
-    font-size: 1em;
-    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
-}
-
-button:active {
-    transform: scale(0.98);
+    font-family: inherit;
 }
 
 .btn-primary {
     background: #10a37f;
     color: white;
-}
-
-.btn-primary:hover {
-    background: #0d8c6f;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    width: 100%;
+    margin-bottom: 10px;
 }
 
 .btn-success {
     background: #10b981;
     color: white;
-}
-
-.btn-success:hover {
-    background: #059669;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    width: 100%;
 }
 
 .btn-danger {
     background: #ef4444;
     color: white;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.95em;
+    font-weight: 600;
+    width: 100%;
     margin-top: 10px;
 }
 
-.btn-danger:hover {
-    background: #dc2626;
+.btn-back {
+    background: #94a3b8;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    width: 100%;
 }
 
-/* TYPING INDICATOR */
+/* ========== TYPING INDICATOR ========== */
 .typing {
     display: flex;
     gap: 5px;
@@ -513,49 +545,21 @@ button:active {
     animation: bounce 1.4s infinite;
 }
 
-.typing span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.typing span:nth-child(3) {
-    animation-delay: 0.4s;
-}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
 
 @keyframes bounce {
     0%, 60%, 100% { transform: translateY(0); }
-    30% { transform: translateY(-10px); }
+    30% { transform: translateY(-8px); }
 }
 
-/* RESPONSIVE - SỬA CHO MOBILE */
-@media (max-width: 768px) {
-    .app {
-        height: 100vh;
-        height: 100dvh;
-    }
-    
-    .header {
-        padding: 10px 15px;
-    }
-    
-    .header-info h1 {
-        font-size: 1em;
-    }
-    
-    .chat-area {
-        padding: 15px;
-    }
-    
+/* ========== RESPONSIVE ========== */
+@media (min-width: 768px) {
     .input-area {
-        padding: 12px 15px;
-    }
-    
-    .message {
-        gap: 10px;
-    }
-    
-    .avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 1.1em;
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+        width: 100%;
+        max-width: 1200px;
     }
 }
