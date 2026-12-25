@@ -1,10 +1,15 @@
-// ============== CẤU HÌNH CỦA CHỦ WEB (BẠN) ==============
-// 🔴 Key của bạn (Người dùng KHÔNG THẤY, KHÔNG CẦN NHẬP)
+// ============== CẤU HÌNH CỦA CHỦ WEB (ĐÃ ĐIỀN SẴN) ==============
+// 🔴 Key Groq của bạn (Người dùng KHÔNG THẤY, KHÔNG CẦN NHẬP)
 const YOUR_API_KEY = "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";
 
-// 🔴 Link API Link4m của bạn. 
-// 💡 MẸO TỰ ĐỘNG: Code bên dưới sẽ TỰ ĐỘNG gắn link web của bạn vào sau chữ "&url="
+// 🔴 Link đích khi người dùng vượt link xong (Đã thêm mã ?reward=100)
+const TARGET_URL = "https://chingoancntv-dev.github.io/AI/?reward=100";
+
+// 🔴 Link API Link4m của bạn (Code sẽ tự động gắn link đích vào đây)
 const LINK4M_API_BASE = "https://link4m.co/api-shorten/v2?api=6aa799491ced340acd2ee9cc&url=";
+
+// 🔗 Link hoàn chỉnh để mở khi người dùng bấm "Vượt link"
+const FINAL_LINK4M_URL = LINK4M_API_BASE + encodeURIComponent(TARGET_URL);
 
 // ============== DỮ LIỆU NGƯỜI DÙNG ==============
 let userData = JSON.parse(localStorage.getItem('superAI_auto')) || {
@@ -227,15 +232,11 @@ function calculateCost(message) {
 
 // ============== HỆ THỐNG VƯỢT LINK TỰ ĐỘNG ==============
 function watchAd() {
-    // 💡 MẸO TỰ ĐỘNG: Lấy link web hiện tại, gắn thêm ?reward=100, rồi mã hóa nó vào link Link4m
-    const currentWebUrl = window.location.href.split('?')[0] + '?reward=100';
-    const finalLink4mUrl = LINK4M_API_BASE + encodeURIComponent(currentWebUrl);
-    
-    // Mở link4m trong tab mới
-    window.open(finalLink4mUrl, '_blank');
+    // Mở link4m (đã gắn sẵn link web của bạn + ?reward=100) trong tab mới
+    window.open(FINAL_LINK4M_URL, '_blank');
     
     // Thông báo hướng dẫn
-    alert('👉 1. Tab mới đã mở, hãy xem hết quảng cáo.\n👉 2. Sau khi xong, trang web sẽ TỰ ĐỘNG quay lại đây và CỘNG 100 LƯỢT cho bạn.\n👉 3. Nếu web không tự quay lại, hãy F5 (tải lại) trang này!');
+    alert('👉 1. Tab mới đã mở, hãy xem hết quảng cáo.\n👉 2. Sau khi xong, bấm nút "Tiếp tục" trên trang quảng cáo.\n👉 3. Web sẽ TỰ ĐỘNG quay lại đây và CỘNG 100 LƯỢT cho bạn!\n👉 4. Nếu web không tự quay lại, hãy F5 (tải lại) trang này!');
 }
 
 function clearChat() {
